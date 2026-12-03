@@ -13,3 +13,20 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+
+# Firebase
+google-services.json
+app/google-services.json
+
+# Artefactos locales
+.artifacts/

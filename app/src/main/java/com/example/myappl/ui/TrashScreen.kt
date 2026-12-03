@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myappl.data.ConnectionStatus
 import com.example.myappl.data.TrashState
+import com.example.myappl.ui.components.SensoCestoLogo
 import com.example.myappl.ui.theme.StatusGreen
 import com.example.myappl.ui.theme.StatusRed
 import com.example.myappl.ui.theme.StatusYellow
@@ -57,24 +58,11 @@ fun TrashScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
+                        SensoCestoLogo(size = 30.dp, showText = false)
                         Column {
                             Text(
                                 text = "SensoCesto",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -91,15 +79,19 @@ fun TrashScreen(
                 actions = {
                     FilledTonalIconButton(
                         onClick = onRequestNotificationPermission,
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(36.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Notifications,
                             contentDescription = "Permiso de Notificaciones",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-                }
+                },
+                windowInsets = WindowInsets(0.dp)
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -109,7 +101,7 @@ fun TrashScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Connection Banner Card
@@ -121,21 +113,12 @@ fun TrashScreen(
             // 2. Main Capacity & Hero Dashboard Card
             MainStatusHeroCard(state = state)
 
-            // 3. Hardware Proximity Sensor & Phone Integration
-            ProximitySensorCard(
-                state = state,
-                onToggleHardwareSensor = { viewModel.toggleHardwareSensor() },
-                onSimulateNear = { viewModel.simulateNearProximity() },
-                onSimulateFar = { viewModel.simulateFarProximity() }
-            )
-
-            // 4. Quick Action Controls Grid
+            // 3. Quick Action Controls Grid
             ControlActionsCard(
                 state = state,
                 onToggleLock = { viewModel.toggleLock() },
                 onToggleLid = { viewModel.toggleLid() },
-                onToggleProximityMode = { viewModel.toggleProximityMode() },
-                onSimulateProximity = { viewModel.simulateProximitySensor() }
+                onToggleProximityMode = { viewModel.toggleProximityMode() }
             )
 
             // 5. Fill Level Custom Slider & Quick Presets
@@ -527,8 +510,7 @@ fun ControlActionsCard(
     state: TrashState,
     onToggleLock: () -> Unit,
     onToggleLid: () -> Unit,
-    onToggleProximityMode: () -> Unit,
-    onSimulateProximity: () -> Unit
+    onToggleProximityMode: () -> Unit
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -665,18 +647,6 @@ fun ControlActionsCard(
                 }
             }
 
-            // Trigger Proximity Simulation Button
-            OutlinedButton(
-                onClick = onSimulateProximity,
-                enabled = state.isProximityModeActive && !state.isLocked,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Simular Detección de Presencia (Sensor)")
-            }
-
             if (state.isLocked) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -760,7 +730,7 @@ fun FillLevelCard(
             ) {
                 PresetChip(label = "0% Vacío", level = 0, currentLevel = fillLevel) { onLevelChange(0) }
                 PresetChip(label = "50% Medio", level = 50, currentLevel = fillLevel) { onLevelChange(50) }
-                PresetChip(label = "90% Alerta", level = 90, currentLevel = fillLevel) { onLevelChange(90) }
+                PresetChip(label = "80% Capacidad", level = 80, currentLevel = fillLevel) { onLevelChange(80) }
                 PresetChip(label = "100% Lleno", level = 100, currentLevel = fillLevel) { onLevelChange(100) }
             }
         }
@@ -794,201 +764,5 @@ fun RowScope.PresetChip(
                 if (level >= 90) StatusRed else MaterialTheme.colorScheme.onPrimaryContainer
             } else MaterialTheme.colorScheme.onSurface
         )
-    }
-}
-
-@Composable
-fun ProximitySensorCard(
-    state: TrashState,
-    onToggleHardwareSensor: () -> Unit,
-    onSimulateNear: () -> Unit,
-    onSimulateFar: () -> Unit
-) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Header Row with proper weight and un-colliding chip
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Sensors,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = "Sensor de Proximidad",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                if (state.isObjectNear) {
-                    SuggestionChip(
-                        onClick = {},
-                        label = {
-                            Text(
-                                "DETECTADO",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 10.sp
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(12.dp)
-                            )
-                        },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = StatusGreen.copy(alpha = 0.2f),
-                            labelColor = StatusGreen,
-                            iconContentColor = StatusGreen
-                        )
-                    )
-                }
-            }
-
-            // Highlighting tip card for real hardware testing
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.TouchApp,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        text = "📲 ¡PRUEBA EN VIVO!: Acerca tu mano a la parte superior del teléfono para que la tapa abra automáticamente.",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-
-            // Hardware Phone Sensor Switch Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Sensor Hardware del Smartphone",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    val statusText = if (!state.isHardwareSensorAvailable) {
-                        "No disponible en este modelo (Usar botones de simulación abajo)"
-                    } else if (state.isHardwareSensorEnabled) {
-                        if (state.proximityDistance >= 0) "Lectura en vivo: ${state.proximityDistance} cm" else "Escuchando en tiempo real 👂"
-                    } else {
-                        "Desactivado"
-                    }
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (state.isHardwareSensorEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = if (state.isHardwareSensorEnabled) FontWeight.Bold else FontWeight.Normal
-                    )
-                }
-                Switch(
-                    checked = state.isHardwareSensorEnabled,
-                    onCheckedChange = { onToggleHardwareSensor() },
-                    enabled = state.isHardwareSensorAvailable
-                )
-            }
-
-            // Detection Banner
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (state.isObjectNear) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = if (state.isObjectNear) Icons.Default.CheckCircle else Icons.Default.Sensors,
-                        contentDescription = null,
-                        tint = if (state.isObjectNear) StatusGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        text = if (state.isObjectNear)
-                            "Estado: Presencia Cerca 🟢 -> ¡Tapa Abierta!"
-                        else
-                            "Estado: Normal (Sin presencia cercana)",
-                        fontWeight = FontWeight.Bold,
-                        color = if (state.isObjectNear) StatusGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 13.sp
-                    )
-                }
-            }
-
-            Text(
-                text = "Probar o Simular por Botones:",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            // Manual Simulation Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onSimulateNear,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                ) {
-                    Icon(Icons.Default.Sensors, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Presencia Cerca", fontSize = 11.sp)
-                }
-
-                OutlinedButton(
-                    onClick = onSimulateFar,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Sin Presencia", fontSize = 11.sp)
-                }
-            }
-        }
     }
 }

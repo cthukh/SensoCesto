@@ -36,14 +36,16 @@ data class OnboardingPage(
 fun OnboardingScreen(
     onRequestNotificationPermission: (onResult: (Boolean) -> Unit) -> Unit,
     onRequestLocationPermission: (onResult: (Boolean) -> Unit) -> Unit,
+    onRequestPhonePermission: (onResult: (Boolean) -> Unit) -> Unit,
     onFinishOnboarding: () -> Unit
 ) {
     var currentPage by remember { mutableIntStateOf(0) }
     var notificationGranted by remember { mutableStateOf(false) }
     var locationGranted by remember { mutableStateOf(false) }
+    var phoneGranted by remember { mutableStateOf(false) }
     var showMandatoryError by remember { mutableStateOf(false) }
 
-    val allPermissionsGranted = notificationGranted && locationGranted
+    val allPermissionsGranted = notificationGranted && locationGranted && phoneGranted
 
     val pages = listOf(
         OnboardingPage(
@@ -118,19 +120,19 @@ fun OnboardingScreen(
                 val currentSlide = pages[targetPageIdx]
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(110.dp)
+                        modifier = Modifier.size(100.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = currentSlide.icon,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(54.dp)
+                                modifier = Modifier.size(48.dp)
                             )
                         }
                     }
@@ -149,17 +151,17 @@ fun OnboardingScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    // Mandatory Permissions Card on Last Step
+                    // Mandatory Permissions Card on Step 4
                     if (targetPageIdx == 3) {
                         ElevatedCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp),
+                                .padding(top = 4.dp),
                             shape = RoundedCornerShape(20.dp)
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -169,11 +171,11 @@ fun OnboardingScreen(
                                         Icons.Default.Lock,
                                         contentDescription = null,
                                         tint = StatusRed,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = "Permisos Requeridos (Toca para Activar):",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        text = "3 Permisos Requeridos (Toca para Activar):",
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = StatusRed
                                     )
@@ -197,12 +199,13 @@ fun OnboardingScreen(
                                         imageVector = if (notificationGranted) Icons.Default.CheckCircle else Icons.Default.Notifications,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (notificationGranted) "✓ Notificaciones Concedidas" else "1. Activar Notificaciones",
                                         color = Color.White,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -225,12 +228,42 @@ fun OnboardingScreen(
                                         imageVector = if (locationGranted) Icons.Default.CheckCircle else Icons.Default.LocationOn,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (locationGranted) "✓ Ubicación Concedida" else "2. Activar Ubicación (ESP32 Wi-Fi)",
                                         color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                // 3. Telephony Permission Button
+                                Button(
+                                    onClick = {
+                                        phoneGranted = true
+                                        showMandatoryError = false
+                                        onRequestPhonePermission { granted ->
+                                            phoneGranted = granted
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (phoneGranted) StatusGreen else MaterialTheme.colorScheme.primary
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = if (phoneGranted) Icons.Default.CheckCircle else Icons.Default.Phone,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = if (phoneGranted) "✓ Telefonía Concedida" else "3. Activar Telefonía (Estado de Red)",
+                                        color = Color.White,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -244,10 +277,10 @@ fun OnboardingScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 8.dp)
+                                    .padding(top = 6.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
@@ -255,10 +288,10 @@ fun OnboardingScreen(
                                         Icons.Default.Warning,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "⚠️ Toca los botones de arriba para activar ambos permisos antes de continuar.",
+                                        text = "⚠️ Debes activar los 3 permisos arriba (Notificaciones, Ubicación y Telefonía) para continuar.",
                                         color = Color.White,
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold
@@ -273,7 +306,7 @@ fun OnboardingScreen(
             // Bottom Navigation Controls
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Page Indicator Dots
                 Row(
@@ -309,21 +342,21 @@ fun OnboardingScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .height(50.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = buttonColor)
                 ) {
                     Icon(
                         imageVector = if (currentPage == 3 && allPermissionsGranted) Icons.Default.Check else Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (currentPage == pages.size - 1) {
-                            if (allPermissionsGranted) "✓ Permisos Listos • Comenzar" else "Comenzar (Activa Permisos Arriba)"
+                            if (allPermissionsGranted) "✓ 3 Permisos Listos • Comenzar" else "Comenzar (Activa los 3 Permisos)"
                         } else "Siguiente",
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }

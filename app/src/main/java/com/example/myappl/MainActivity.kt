@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     private var onNotificationPermissionResult: ((Boolean) -> Unit)? = null
     private var onLocationPermissionResult: ((Boolean) -> Unit)? = null
+    private var onPhonePermissionResult: ((Boolean) -> Unit)? = null
 
     private val requestNotificationLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -43,19 +44,31 @@ class MainActivity : ComponentActivity() {
         onLocationPermissionResult?.invoke(granted)
     }
 
+    private val requestPhoneLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        onPhonePermissionResult?.invoke(isGranted)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-            SensoCestoTheme {
+            val themeMode by trashViewModel.themeMode.collectAsState()
+
+            SensoCestoTheme(themeMode = themeMode) {
                 val currentScreen by trashViewModel.currentScreen.collectAsState()
 
                 when (currentScreen) {
                     AppScreen.SPLASH -> {
                         SplashScreen(
                             onSplashFinished = {
-                                trashViewModel.navigateToScreen(AppScreen.ONBOARDING)
+                                if (trashViewModel.isOnboardingCompleted()) {
+                                    trashViewModel.navigateToScreen(AppScreen.MAIN)
+                                } else {
+                                    trashViewModel.navigateToScreen(AppScreen.ONBOARDING)
+                                }
                             }
                         )
                     }
@@ -68,8 +81,11 @@ class MainActivity : ComponentActivity() {
                             onRequestLocationPermission = { onResult ->
                                 requestLocationPermission(onResult)
                             },
+                            onRequestPhonePermission = { onResult ->
+                                requestPhonePermission(onResult)
+                            },
                             onFinishOnboarding = {
-                                trashViewModel.navigateToScreen(AppScreen.LOGIN)
+                                trashViewModel.completeOnboarding()
                             }
                         )
                     }
@@ -84,6 +100,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavigateToForgotPassword = {
                                 trashViewModel.navigateToScreen(AppScreen.FORGOT_PASSWORD)
+                            },
+                            onCancelToMain = {
+                                trashViewModel.navigateToScreen(AppScreen.MAIN)
                             }
                         )
                     }
@@ -95,6 +114,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavigateToLogin = {
                                 trashViewModel.navigateToScreen(AppScreen.LOGIN)
+                            },
+                            onCancelToMain = {
+                                trashViewModel.navigateToScreen(AppScreen.MAIN)
                             }
                         )
                     }
@@ -155,6 +177,21 @@ class MainActivity : ComponentActivity() {
                         Manifest.permission.ACCESS_COARSE_LOCATION
                     )
                 )
+            }
+        }
+    }
+
+    private fun requestPhonePermission(onResult: (Boolean) -> Unit) {
+        when {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.READ_PHONE_STATE
+            ) == PackageManager.PERMISSION_GRANTED -> {
+                onResult(true)
+            }
+            else -> {
+                onPhonePermissionResult = onResult
+                requestPhoneLauncher.launch(Manifest.permission.READ_PHONE_STATE)
             }
         }
     }

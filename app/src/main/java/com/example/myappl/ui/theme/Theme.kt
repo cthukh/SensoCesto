@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.example.myappl.data.ThemeMode
 
 private val DarkColorScheme = darkColorScheme(
     primary = EcoEmerald400,
@@ -57,10 +58,16 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun SensoCestoTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val darkTheme = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
@@ -94,5 +101,9 @@ fun MyApplTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    SensoCestoTheme(darkTheme = darkTheme, dynamicColor = dynamicColor, content = content)
+    SensoCestoTheme(
+        themeMode = if (darkTheme) ThemeMode.DARK else ThemeMode.LIGHT,
+        dynamicColor = dynamicColor,
+        content = content
+    )
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.example.myappl.data.AppScreen
 import com.example.myappl.data.MainTab
 import com.example.myappl.viewmodel.TrashViewModel
 
@@ -23,6 +24,7 @@ fun MainContainerScreen(
     val dataState by viewModel.dataState.collectAsState()
     val eventLogs by viewModel.eventLogs.collectAsState()
     val userProfile by viewModel.userProfile.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
 
     Scaffold(
         bottomBar = {
@@ -66,7 +68,6 @@ fun MainContainerScreen(
                         dataState = dataState,
                         eventLogs = eventLogs,
                         onSetDataState = { viewModel.setDataState(it) },
-                        onAddSampleEvent = { viewModel.addSampleEvent() },
                         onClearEvents = { viewModel.clearEvents() }
                     )
                 }
@@ -74,7 +75,11 @@ fun MainContainerScreen(
                 MainTab.PROFILE -> {
                     ProfileScreen(
                         userProfile = userProfile,
+                        themeMode = themeMode,
+                        onThemeModeChange = { viewModel.setThemeMode(it) },
                         onToggleNotification = { viewModel.toggleUserProfileNotification(it) },
+                        onUpdateUserName = { viewModel.updateUserName(it) },
+                        onRequestLogin = { viewModel.navigateToScreen(AppScreen.LOGIN) },
                         onLogout = { viewModel.logoutUser() }
                     )
                 }

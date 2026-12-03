@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myappl.data.DataState
@@ -36,14 +37,20 @@ fun HistoryStateScreens(
     dataState: DataState,
     eventLogs: List<EventLog>,
     onSetDataState: (DataState) -> Unit,
-    onAddSampleEvent: () -> Unit,
     onClearEvents: () -> Unit
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Historial & Estados UI", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+                title = {
+                    Text(
+                        text = "Historial & Estados UI",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                windowInsets = WindowInsets(0.dp)
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -52,7 +59,7 @@ fun HistoryStateScreens(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Interactive State Switcher for Testing/Demonstrating
@@ -113,13 +120,13 @@ fun HistoryStateScreens(
             ) {
                 when (dataState) {
                     DataState.LOADING -> LoadingStateView()
-                    DataState.EMPTY -> EmptyStateView(onAddSampleEvent = onAddSampleEvent)
+                    DataState.EMPTY -> EmptyStateView()
                     DataState.ERROR -> ErrorStateView(onRetry = { onSetDataState(DataState.SUCCESS) })
                     DataState.SUCCESS -> {
                         if (eventLogs.isEmpty()) {
-                            EmptyStateView(onAddSampleEvent = onAddSampleEvent)
+                            EmptyStateView()
                         } else {
-                            SuccessLogListView(eventLogs = eventLogs, onAddSampleEvent = onAddSampleEvent)
+                            SuccessLogListView(eventLogs = eventLogs)
                         }
                     }
                 }
@@ -219,9 +226,7 @@ fun LoadingStateView() {
 
 // 2. Empty State View
 @Composable
-fun EmptyStateView(
-    onAddSampleEvent: () -> Unit
-) {
+fun EmptyStateView() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -232,19 +237,19 @@ fun EmptyStateView(
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(100.dp)
+            modifier = Modifier.size(90.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.Inbox,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(46.dp)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         Text(
             text = "Sin Registros de Eventos",
@@ -256,24 +261,36 @@ fun EmptyStateView(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Aún no hay actividad registrada en tu basurero autónomo. Cuando se abra la tapa o se alcance una alerta, aparecerán aquí.",
+            text = "Aún no hay actividad registrada en tu basurero autónomo.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            onClick = onAddSampleEvent,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth(0.8f)
-                .height(48.dp)
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Crear / Simular Primer Evento", fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    Icons.Default.AutoMode,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "Los eventos se generan de forma 100% automática al abrir la tapa, detectar presencia o al alcanzar alertas de llenado.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
     }
 }
@@ -293,14 +310,14 @@ fun ErrorStateView(
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.errorContainer,
-            modifier = Modifier.size(100.dp)
+            modifier = Modifier.size(90.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.CloudOff,
                     contentDescription = null,
                     tint = StatusRed,
-                    modifier = Modifier.size(50.dp)
+                    modifier = Modifier.size(46.dp)
                 )
             }
         }
@@ -351,33 +368,21 @@ fun ErrorStateView(
     }
 }
 
-// 4. Success State View (Events List)
+// 4. Success State View (Events List - Fully Responsive & Automatic)
 @Composable
 fun SuccessLogListView(
-    eventLogs: List<EventLog>,
-    onAddSampleEvent: () -> Unit
+    eventLogs: List<EventLog>
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Registros Recientes (${eventLogs.size})",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            IconButton(onClick = onAddSampleEvent) {
-                Icon(Icons.Default.Add, contentDescription = "Añadir evento")
-            }
-        }
+        Text(
+            text = "Historial Automático (${eventLogs.size})",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(eventLogs) { event ->
                 EventLogItem(event = event)
@@ -396,33 +401,56 @@ fun EventLogItem(event: EventLog) {
 
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp)
+        shape = RoundedCornerShape(18.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
                 shape = CircleShape,
                 color = color.copy(alpha = 0.15f),
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = event.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                    Text(text = event.time, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = event.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = event.time,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(text = event.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = event.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

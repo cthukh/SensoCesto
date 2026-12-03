@@ -22,8 +22,15 @@ enum class DataState {
     ERROR
 }
 
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
+}
+
 data class UserProfile(
-    val name: String = "Benjamín Pérez",
+    val isLoggedIn: Boolean = false,
+    val name: String = "Benyi",
     val email: String = "benjamin@sensocesto.app",
     val deviceName: String = "SensoCesto ESP32-01",
     val firmwareVersion: String = "v2.4.1",
